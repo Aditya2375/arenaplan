@@ -56,7 +56,8 @@ ok(E.plannerTable().length === 4 * PLANNERS.length && E.heldTable().length === P
 ok(E.fitShare([1024, 2048, 2049], 2) === (100 * 2) / 3 && E.fitShare([1024 * 128], 128) === 100 && E.fitShare([1024 * 128 + 1], 128) === 0, "an arena exactly at the budget fits, one byte over does not");
 ok(E.fitTable().every((r) => r.slice(1).every((x, i, a) => x >= (a[i - 1] ?? 0))), "a larger budget never fits fewer graphs");
 ok(E.optimumTable().every((r) => r[2] <= 100 && r[3] >= 0 && r[4] <= 100), "optimum table in range");
-{ const t = E.mapText("unet", "by-size", 1).split("\n"), g = model("unet", 1, 12); ok(t[0].includes("arena 85456 B, lower bound 73280 B, overhead 16.6%"), "map header values"); ok(t.filter((l) => l.startsWith("step")).length === g.ops, "one map row per step");
+{ const t = E.mapText("unet", "by-size", 1).split("\n"), g = model("unet", 1, 12); ok(t[0].includes("arena 85456 B, lower bound 73280 B, overhead 16.6%"), "map header values"); ok(t.slice(0, 2).every((l) => l.length <= 110), "header lines are no wider than the map");
+  ok(t.filter((l) => l.startsWith("step")).length === g.ops, "one map row per step");
   const row = t.find((l) => l.startsWith("step  0")); ok(row.includes("A") && row.endsWith("  A"), "step 0 shows the input tensor");
   ok(t[4] === "step  1  AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBB.........  AB" && t[5] === "step  2  CCCCCCCCCC..........................BBBBBBBBBBBBBBBBBBB.........  BC", "map rows are exact (column rounding)");
   const bt = E.mapText("branchy", "by-size", 1).split("\n").filter((l) => /^[A-Za-z#] +\d+ B/.test(l)); ok(bt.length === 31 && bt[25].startsWith("Z ") && bt[26].startsWith("a ") && bt[30].startsWith("e "), "tensor letters run A-Z then a-z");

@@ -60,7 +60,7 @@ export function mapText(family, kind, seed) {
     rows.push(`step ${String(s).padStart(2)}  ${cells.join("")}  ${live.map(L).join("")}`);
   }
   const list = g.tensors.map((t) => `${L(t.id)} ${String(t.size).padStart(6)} B  steps ${t.first}-${t.last}  at ${p.offsets[t.id]}`);
-  return [`${kind} on ${family} #${seed}: ${g.tensors.length} tensors, ${g.ops} steps. arena ${p.arena} B, lower bound ${lb} B, overhead ${r1((100 * (p.arena / lb - 1)))}%.`, `Each row is one operator step across the arena (left is offset 0). Letters are tensors live at that step. Columns are approximate: each cell is 1/64 of the arena, so a small tensor can be hidden under a neighbour in the same cell.`, "", ...rows, "", ...list].join("\n");
+  return [`${kind} on ${family} #${seed}: ${g.tensors.length} tensors, ${g.ops} steps. arena ${p.arena} B, lower bound ${lb} B, overhead ${r1((100 * (p.arena / lb - 1)))}%.`, `One row per step, left is offset 0, letters are live tensors. Cells are 1/64 of the arena, so approximate.`, "", ...rows, "", ...list].join("\n");
 }
 export const SEEDS = [1, 2, 3, 4, 5];
 export function summary(family, kind, seed) { const g = model(family, seed, CFG.depth), p = plan(kind, g, CFG.align), lb = lowerBound(g, CFG.align); return { arena: p.arena, lb, over: r1(100 * (p.arena / lb - 1)), tensors: g.tensors.length }; }
