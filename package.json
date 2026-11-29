@@ -1,0 +1,16 @@
+{
+  "name": "arenaplan",
+  "version": "1.0.0",
+  "description": "Memory planners for the activation arena of a small neural network on a microcontroller: no reuse, first-fit and greedy orders against a lower bound and the exact optimum, on synthetic graphs. Inspired by esp-tflite-micro. Zero runtime dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "make test",
+    "test:browser": "node tests/browser.mjs",
+    "serve": "python3 -m http.server 8000 --directory docs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}

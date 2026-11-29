@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arenaplan - planning a tensor arena, measured</title>
+<meta name="description" content="Memory planners for the activation arena of a small neural network on a microcontroller: naive, first-fit and two greedy orders against a lower bound and the exact optimum. Synthetic model graphs only.">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap head-row">
+    <div class="brand"><img src="icon.svg" alt="" width="34" height="34"><div><h1>Arenaplan</h1><p class="tag">tensor arenas, measured</p></div></div>
+    <nav>
+      <a href="#play" data-tab="play" class="tab on">Playground</a>
+      <a href="#results" data-tab="results" class="tab">Results</a>
+      <a href="#method" data-tab="method" class="tab">Method</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section id="tab-play" class="panel">
+    <p class="lede">A neural network on a microcontroller runs out of one fixed block of RAM, the <strong>arena</strong>. Each layer's output must sit somewhere in it, and a tensor that is no longer needed can have its bytes reused. Where to put each tensor is a packing problem. Pick a model shape and a planner and see the arena step by step. The graphs are synthetic and nothing here runs on a device.</p>
+    <div class="ask-bar">
+      <select id="f-select" aria-label="model shape"></select>
+      <select id="p-select" aria-label="planner"></select>
+      <select id="s-select" aria-label="graph"></select>
+    </div>
+    <div class="chips" id="status"></div>
+    <h3>Arena map</h3>
+    <pre class="md chart tall" id="trace"></pre>
+  </section>
+
+  <section id="tab-results" class="panel hidden">
+    <p class="lede">Every number below is computed in your browser by the same code the tests run in Node.</p>
+    <div id="results-grid"></div>
+  </section>
+
+  <section id="tab-method" class="panel hidden">
+    <dl class="method-dl">
+      <dt>The graphs</dt><dd>Each graph is a list of activation tensors with a size in bytes and a lifetime in operator steps. chain: each layer feeds the next. residual: blocks of three layers with a skip connection. unet: an encoder whose outputs are read again by the decoder. inverted: expand, depthwise and project blocks with a skip. branchy (held out): three parallel branches joined by a concatenation. Sizes are random but plausible, 512 bytes to 160 KB.</dd>
+      <dt>The planners</dt><dd>naive: every tensor gets its own bytes. first-fit: tensors in creation order, each at the lowest offset that clears every tensor live at the same time. by-size and by-area: the same placement, but the largest tensors first, by bytes or by bytes times lifetime. best-of-3: run the three and keep the smallest arena.</dd>
+      <dt>The bound and the optimum</dt><dd>The lower bound is the largest total of tensors live at one step. No plan can be smaller. On small graphs every placement order is tried to get the exact optimum.</dd>
+      <dt>What is by construction</dt><dd>Reuse beats no reuse by a wide margin, and best-of-3 can never be worse than any of its three planners. The results show how far each planner is from the bound.</dd>
+      <dt>What is mine and what is not</dt><dd>Greedy planning by size is a known approach and the tensor arena is a TensorFlow Lite Micro idea. ESP-TFLite-Micro is Espressif's port of it to ESP chips. The graph generators, planners, bound, search and experiments are written here. Arenaplan does not run, include or measure esp-tflite-micro or TensorFlow Lite Micro, has no device and no hardware, and says nothing about any real model or chip.</dd>
+      <dt>Limits</dt><dd>Activation tensors only: no weights, scratch buffers or persistent buffers. One output per layer, fixed operator order, 16-byte alignment unless stated, and random sizes rather than real models. The exact optimum is checked only on seven-tensor graphs.</dd>
+    </dl>
+    <p class="fine">Inspired by esp-tflite-micro (espressif/esp-tflite-micro, Apache-2.0). Arenaplan uses none of its code and is not affiliated with it.</p>
+  </section>
+</main>
+<footer><div class="wrap">MIT licensed. Inspired by <a href="https://github.com/espressif/esp-tflite-micro">esp-tflite-micro</a> (Apache-2.0). Synthetic graphs only, no hardware.</div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
