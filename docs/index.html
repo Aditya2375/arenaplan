@@ -3,15 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arenaplan - planning a tensor arena, measured</title>
-<meta name="description" content="Memory planners for the activation arena of a small neural network on a microcontroller: naive, first-fit and two greedy orders against a lower bound and the exact optimum. Synthetic model graphs only.">
+<title>Arenaplan — fitting a model's tensors into one block of RAM, measured</title>
+<meta name="description" content="A neural network on a microcontroller runs out of one fixed block of RAM, the tensor arena. Arenaplan measures four planners against a lower bound and the exact optimum on small graphs, and draws the memory map step by step. Inspired by esp-tflite-micro. No device, runs in the browser.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <div class="wrap head-row">
-    <div class="brand"><img src="icon.svg" alt="" width="34" height="34"><div><h1>Arenaplan</h1><p class="tag">tensor arenas, measured</p></div></div>
+    <a class="brand" href="#play"><span class="mark">Arenaplan</span><span class="tag">packing a tensor arena, measured</span></a>
     <nav>
       <a href="#play" data-tab="play" class="tab on">Playground</a>
       <a href="#results" data-tab="results" class="tab">Results</a>
@@ -19,21 +22,53 @@
     </nav>
   </div>
 </header>
+
+<section class="hero wrap">
+  <p class="kicker">one fixed block of RAM · four planners · a lower bound to compare against</p>
+  <h1>Thirteen tensors.<br><em>One block of memory.</em></h1>
+  <p class="sub">A model on a microcontroller has no allocator. Every activation tensor has to sit somewhere inside
+  one fixed block of RAM, the arena, and a tensor nobody needs any more can have its bytes reused. Deciding where
+  each one goes is a packing problem. Arenaplan runs four planners over model graphs, compares each against a
+  lower bound and against the exact optimum on small graphs, and draws the memory map step by step so you can see
+  the holes.</p>
+  <div class="proof">
+    <div class="proof__cell">
+      <span class="proof__label">arena, by-size on unet</span>
+      <strong>85,456<span class="unit">B</span></strong>
+      <span class="proof__note">13 tensors, 13 steps</span>
+    </div>
+    <div class="proof__cell">
+      <span class="proof__label">lower bound</span>
+      <strong>73,280<span class="unit">B</span></strong>
+      <span class="proof__note">no schedule can beat it</span>
+    </div>
+    <div class="proof__cell">
+      <span class="proof__label">overhead</span>
+      <strong>16.6<span class="unit">%</span></strong>
+      <span class="proof__note">above the bound</span>
+    </div>
+    <p class="proof__cap">The default view: the unet graph, the by-size planner. Change the graph or the planner
+    and the map below is redrawn; the optimum search runs on the small graphs, so you can see how far a greedy
+    planner really is.</p>
+  </div>
+</section>
+
 <main class="wrap">
+
   <section id="tab-play" class="panel">
-    <p class="lede">A neural network on a microcontroller runs out of one fixed block of RAM, the <strong>arena</strong>. Each layer's output must sit somewhere in it, and a tensor that is no longer needed can have its bytes reused. Where to put each tensor is a packing problem. Pick a model shape and a planner and see the arena step by step. The graphs are synthetic and nothing here runs on a device.</p>
-    <div class="ask-bar">
-      <select id="f-select" aria-label="model shape"></select>
-      <select id="p-select" aria-label="planner"></select>
-      <select id="s-select" aria-label="graph"></select>
+    <div class="deck">
+      <label class="ctl"><span>graph</span><select id="s-select" aria-label="graph"></select></label>
+      <label class="ctl"><span>model shape</span><select id="f-select" aria-label="model shape"></select></label>
+      <label class="ctl"><span>planner</span><select id="p-select" aria-label="planner"></select></label>
     </div>
     <div class="chips" id="status"></div>
-    <h3>Arena map</h3>
-    <pre class="md chart tall" id="trace"></pre>
+    <div class="slab">
+      <div class="slab__bar"><span>the arena, one row per step</span><span>generated in this page</span></div>
+      <pre class="md chart tall" id="trace"></pre>
+    </div>
   </section>
 
   <section id="tab-results" class="panel hidden">
-    <p class="lede">Every number below is computed in your browser by the same code the tests run in Node.</p>
     <div id="results-grid"></div>
   </section>
 
@@ -49,7 +84,12 @@
     <p class="fine">Inspired by esp-tflite-micro (espressif/esp-tflite-micro, Apache-2.0). Arenaplan uses none of its code and is not affiliated with it.</p>
   </section>
 </main>
-<footer><div class="wrap">MIT licensed. Inspired by <a href="https://github.com/espressif/esp-tflite-micro">esp-tflite-micro</a> (Apache-2.0). Synthetic graphs only, no hardware.</div></footer>
+
+<footer class="wrap foot">
+  <span>MIT · Aditya Kulkarni</span>
+  <a href="https://github.com/Aditya2375/arenaplan">source and tests ↗</a>
+</footer>
+
 <script type="module" src="app.js"></script>
 </body>
 </html>
